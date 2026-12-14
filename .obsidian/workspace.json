@@ -1,0 +1,208 @@
+{
+  "main": {
+    "id": "1ca2b51da8293560",
+    "type": "split",
+    "children": [
+      {
+        "id": "b91bbb28fefcfb44",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "2abcdd8d9f4eefab",
+            "type": "leaf",
+            "state": {
+              "type": "image",
+              "state": {
+                "file": "MonoGamePractice01/Icon.bmp"
+              },
+              "icon": "lucide-image",
+              "title": "Icon"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "9a3b019692150259",
+    "type": "split",
+    "children": [
+      {
+        "id": "a5415d3ad44c74a9",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "f861f8447550c192",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Dosya Gezgini"
+            }
+          },
+          {
+            "id": "89d0c85ba0c432c9",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Ara"
+            }
+          },
+          {
+            "id": "f116e253ed976428",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Yer İmleri"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "ddf3d03c4b4ee8ae",
+    "type": "split",
+    "children": [
+      {
+        "id": "e8ee0158a3c55994",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "16ae0ebcf274b46a",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "MonoGamePractice01/Icon.bmp",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Geri Bağlantılar"
+            }
+          },
+          {
+            "id": "11e469964f16d0ad",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "MonoGamePractice01/Icon.bmp",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Giden bağlantılar"
+            }
+          },
+          {
+            "id": "bbebd3de5ab46b38",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Etiketler"
+            }
+          },
+          {
+            "id": "b8933268546cb4cc",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "Tüm özellikler"
+            }
+          },
+          {
+            "id": "4476ab75a124bd89",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "MonoGamePractice01/Icon.bmp",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Anahat"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Hızlı geçişi aç": false,
+      "graph:Grafik görünümünü aç": false,
+      "canvas:Yeni tuval oluşturun": false,
+      "daily-notes:Bugünün Notunu Aç": false,
+      "templates:Şablon ekle": false,
+      "command-palette:Komut paletini aç": false,
+      "bases:Yeni taban oluştur": false
+    }
+  },
+  "active": "f861f8447550c192",
+  "lastOpenFiles": [
+    "MonoGamePractice01/obj/Debug/net9.0/MonoGamePractice01.csproj.FileListAbsolute.txt",
+    "MonoGamePractice01/bin/Debug/net9.0/MonoGamePractice01.pdb",
+    "MonoGamePractice01/obj/Debug/net9.0/ref/MonoGamePractice01.dll",
+    "MonoGamePractice01/bin/Debug/net9.0/MonoGamePractice01.dll",
+    "MonoGamePractice01/bin/Debug/net9.0/MonoGamePractice01.runtimeconfig.json",
+    "MonoGamePractice01/obj/Debug/net9.0/MonoGamePractice01.genruntimeconfig.cache",
+    "MonoGamePractice01/bin/Debug/net9.0/MonoGamePractice01.deps.json",
+    "MonoGamePractice01/obj/Debug/net9.0/MonoGame.51F560CE.Up2Date",
+    "MonoGamePractice01/bin/Debug/net9.0/runtimes/win-x64/native/openal.dll",
+    "MonoGamePractice01/bin/Debug/net9.0/MonoGame.Framework.dll",
+    "MonoGamePractice01/bin/Debug/net9.0/NVorbis.dll",
+    "MonoGamePractice01/Content/fener.png",
+    "MonoGamePractice01/Content/column.png",
+    "MonoGamePractice01/Content/background.png",
+    "MonoGamePractice01/Icon.bmp",
+    "MonoGamePractice1/Icon.bmp"
+  ]
+}
