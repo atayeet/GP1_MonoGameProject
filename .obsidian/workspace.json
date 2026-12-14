@@ -188,6 +188,7 @@
   },
   "active": "f861f8447550c192",
   "lastOpenFiles": [
+    "README.md",
     "MonoGamePractice01/obj/Debug/net9.0/MonoGamePractice01.csproj.FileListAbsolute.txt",
     "MonoGamePractice01/bin/Debug/net9.0/MonoGamePractice01.pdb",
     "MonoGamePractice01/obj/Debug/net9.0/ref/MonoGamePractice01.dll",
@@ -198,7 +199,6 @@
     "MonoGamePractice01/obj/Debug/net9.0/MonoGame.51F560CE.Up2Date",
     "MonoGamePractice01/bin/Debug/net9.0/runtimes/win-x64/native/openal.dll",
     "MonoGamePractice01/bin/Debug/net9.0/MonoGame.Framework.dll",
-    "MonoGamePractice01/bin/Debug/net9.0/NVorbis.dll",
     "MonoGamePractice01/Content/fener.png",
     "MonoGamePractice01/Content/column.png",
     "MonoGamePractice01/Content/background.png",
