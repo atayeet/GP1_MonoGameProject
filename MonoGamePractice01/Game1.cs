@@ -1,25 +1,33 @@
-﻿using Microsoft.Xna.Framework;
+﻿using System;
+using System.Collections.Generic;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 
-namespace MonoGamePractice01;
+namespace FenerKacisi;
 
 public class Game1 : Game
 {
-
     private GraphicsDeviceManager _graphics;
-
     private SpriteBatch _spriteBatch;
-    
-    private const int ScreenWidth = 480;
-    private const int ScreenHeight = 720;
-    private const float BackgroundSpeed = 0.5f;
-    
+
+    // --- Ekran ---
+    const int ScreenWidth = 480;
+    const int ScreenHeight = 720;
+    const float BackgroundSpeed = 0.5f; // Arka planın kayma hızı
+
+    // --- Görseller ---
     Texture2D backgroundTexture;
     Texture2D fenerTexture;
     Texture2D columnTexture;
 
+    // --- Oyun nesneleri ---
+    Fener fener;
     float backgroundX;
+
+    // --- Girdi ---
+    KeyboardState keyboard;
+    KeyboardState previousKeyboard;
 
     public Game1()
     {
@@ -30,13 +38,10 @@ public class Game1 : Game
 
     protected override void Initialize()
     {
-        // TODO: Add your initialization logic here
-
         _graphics.PreferredBackBufferWidth = ScreenWidth;
         _graphics.PreferredBackBufferHeight = ScreenHeight;
         _graphics.ApplyChanges();
-
-        Window.Title = "Flappy Bird Clone Game";
+        Window.Title = "Fener'in Mağara Kaçışı";
 
         base.Initialize();
     }
@@ -45,22 +50,49 @@ public class Game1 : Game
     {
         _spriteBatch = new SpriteBatch(GraphicsDevice);
 
-        // TODO: use this.Content to load your game content here
-
         backgroundTexture = Content.Load<Texture2D>("background");
         fenerTexture = Content.Load<Texture2D>("fener");
         columnTexture = Content.Load<Texture2D>("column");
+
+        ResetGame();
+    }
+
+    // Yeni bir tur için her şeyi baştan kurar.
+    void ResetGame()
+    {
+        fener = new Fener(fenerTexture, new Vector2(110, ScreenHeight / 2 - 24));
+    }
+
+    // Tuş bu karede basıldı ama önceki karede basılı değil miydi? (tek basış)
+    bool IsPressed(Keys key)
+    {
+        return keyboard.IsKeyDown(key) && previousKeyboard.IsKeyUp(key);
     }
 
     protected override void Update(GameTime gameTime)
     {
-        if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
+        keyboard = Keyboard.GetState();
+
+        if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || keyboard.IsKeyDown(Keys.Escape))
             Exit();
 
-        // TODO: Add your update logic here
-        
         UpdateBackground();
+        fener.Animate();
 
+        if (IsPressed(Keys.Space))
+        {
+            fener.Flap();
+        }
+
+        fener.Update();
+
+        // Şimdilik: ekrandan çıkarsa baştan başla
+        if (fener.position.Y < 0 || fener.position.Y + fener.size.Y > ScreenHeight)
+        {
+            ResetGame();
+        }
+
+        previousKeyboard = keyboard;
         base.Update(gameTime);
     }
 
@@ -75,16 +107,12 @@ public class Game1 : Game
 
     protected override void Draw(GameTime gameTime)
     {
-        GraphicsDevice.Clear(Color.CornflowerBlue);
-
-        // TODO: Add your drawing code here
+        GraphicsDevice.Clear(Color.Black);
 
         _spriteBatch.Begin();
 
         DrawBackground();
-
-        _spriteBatch.Draw(fenerTexture, new Vector2(20, 300), Color.White);
-        _spriteBatch.Draw(columnTexture, new Rectangle(380, 420, 70, 300), Color.White);
+        fener.Draw(_spriteBatch);
 
         _spriteBatch.End();
 

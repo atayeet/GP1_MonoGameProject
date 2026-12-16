@@ -1,2 +1,2 @@
-﻿using var game = new MonoGamePractice01.Game1();
+﻿using var game = new FenerKacisi.Game1();
 game.Run();
