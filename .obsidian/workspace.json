@@ -13,10 +13,10 @@
             "state": {
               "type": "image",
               "state": {
-                "file": "MonoGamePractice01/Icon.bmp"
+                "file": "MonoGamePractice01/Content/fener.png"
               },
               "icon": "lucide-image",
-              "title": "Icon"
+              "title": "fener"
             }
           }
         ]
@@ -186,23 +186,24 @@
       "bases:Yeni taban oluştur": false
     }
   },
-  "active": "f861f8447550c192",
+  "active": "2abcdd8d9f4eefab",
   "lastOpenFiles": [
+    "MonoGamePractice01/GameState.cs",
+    "MonoGamePractice01/obj/e38625eb-c8f5-4304-a116-6061da8f60d5.tmp",
+    "MonoGamePractice01/GameObject.cs",
+    "MonoGamePractice01/Game1.cs",
+    "MonoGamePractice01/Fener.cs",
+    "MonoGamePractice01/ColumnPair.cs",
+    "MonoGamePractice01/Column.cs",
+    "MonoGamePractice01/Content/flap.ogg",
+    "MonoGamePractice01/Content/hit.ogg",
+    "MonoGamePractice01/Icon.bmp",
     "README.md",
     "MonoGamePractice01/obj/Debug/net9.0/MonoGamePractice01.csproj.FileListAbsolute.txt",
     "MonoGamePractice01/bin/Debug/net9.0/MonoGamePractice01.pdb",
-    "MonoGamePractice01/obj/Debug/net9.0/ref/MonoGamePractice01.dll",
-    "MonoGamePractice01/bin/Debug/net9.0/MonoGamePractice01.dll",
-    "MonoGamePractice01/bin/Debug/net9.0/MonoGamePractice01.runtimeconfig.json",
-    "MonoGamePractice01/obj/Debug/net9.0/MonoGamePractice01.genruntimeconfig.cache",
-    "MonoGamePractice01/bin/Debug/net9.0/MonoGamePractice01.deps.json",
-    "MonoGamePractice01/obj/Debug/net9.0/MonoGame.51F560CE.Up2Date",
-    "MonoGamePractice01/bin/Debug/net9.0/runtimes/win-x64/native/openal.dll",
-    "MonoGamePractice01/bin/Debug/net9.0/MonoGame.Framework.dll",
     "MonoGamePractice01/Content/fener.png",
     "MonoGamePractice01/Content/column.png",
     "MonoGamePractice01/Content/background.png",
-    "MonoGamePractice01/Icon.bmp",
     "MonoGamePractice1/Icon.bmp"
   ]
 }

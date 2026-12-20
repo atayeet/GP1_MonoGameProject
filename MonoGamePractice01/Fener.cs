@@ -11,7 +11,7 @@ class Fener : GameObject
     public float maxFallSpeed = 10f;    // Düşüş hızı sınırı
 
     // Animasyon: sprite sheet'teki kareler sırayla gösterilir
-    public const int FrameCount = 4;    // fener.png'de yan yana kaç kare var?
+    public const int FrameCount = 3;    // fener.png'de yan yana kaç kare var?
     int frame = 0;                      // Şu an gösterilen kare
     int frameTimer = 0;                 // Kareyi değiştirmek için sayaç
     int framesPerImage = 5;             // Her kare kaç oyun karesi ekranda kalır
