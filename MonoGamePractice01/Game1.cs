@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using Microsoft.Xna.Framework.Media;
 
 namespace FenerKacisi;
 
@@ -12,42 +14,51 @@ public class Game1 : Game
     private GraphicsDeviceManager _graphics;
     private SpriteBatch _spriteBatch;
 
-    // --- Ekran ---
+    // Ekran 
     const int ScreenWidth = 480;
     const int ScreenHeight = 720;
 
-    // --- Kurallar ---
-    const int WinScore = 15;           // Bu skora ulaşan kazanır
-    const int SpawnInterval = 95;      // Kaç karede bir yeni sütun çifti
-    const int GapSize = 190;           // Geçidin yüksekliği
-    const float ColumnSpeed = 3f;      // Sütunların sola kayma hızı
-    const float BackgroundSpeed = 0.5f; // Arka planın kayma hızı
-    const int EndScreenDelay = 30;     // Bitiş ekranında tuşların açılması için beklenen kare
+    // Kurallar 
+    const int WinScore = 15;           
+    const int SpawnInterval = 95;      
+    const int GapSize = 190;           
+    const float ColumnSpeed = 4f;      
+    const float BackgroundSpeed = 0.5f; 
+    const int EndScreenDelay = 30;     
 
     // --- Görseller ve yazı tipi ---
     Texture2D backgroundTexture;
     Texture2D fenerTexture;
     Texture2D columnTexture;
-    Texture2D pixel;                   // Sadece bitiş panelinin koyu zemini için
+    Texture2D pixel;                   
     SpriteFont font;
 
     // --- Oyun nesneleri ---
     Fener fener;
     List<ColumnPair> columns;
     Random random = new Random();
-    float backgroundX;                 // Kayan arka planın yatay konumu
+    float backgroundX;                 
 
     // --- Durum ---
     GameState state;
     int score;
     int spawnTimer;
     int endScreenTimer;
-    float menuTimer;                   // Menü başlığının süzülme animasyonu için
+    bool newRecord;
+    float menuTimer;                   
+    HighScore highScore;
     Dictionary<GameState, string> hints;
 
     // --- Girdi ---
     KeyboardState keyboard;
     KeyboardState previousKeyboard;
+
+    // --- Ses ---
+    SoundEffect flapSound;
+    SoundEffect scoreSound;
+    SoundEffect hitSound;
+    SoundEffect winSound;
+    Song music;
 
     public Game1()
     {
@@ -61,32 +72,43 @@ public class Game1 : Game
         _graphics.PreferredBackBufferWidth = ScreenWidth;
         _graphics.PreferredBackBufferHeight = ScreenHeight;
         _graphics.ApplyChanges();
-        Window.Title = "Fener'in Mağara Kaçışı";
+        Window.Title = "Baty's Cave Escape";
 
         columns = new List<ColumnPair>();
+        highScore = new HighScore();
 
         hints = new Dictionary<GameState, string>
         {
-            { GameState.Menu, "SPACE: Başla   ESC: Çıkış" },
-            { GameState.Playing, "SPACE: Kanat çırp" },
-            { GameState.GameOver, "SPACE: Tekrar dene   M: Menü" },
-            { GameState.Win, "SPACE: Tekrar oyna   M: Menü" }
+            { GameState.Menu, "SPACE: Start   ESC: Quit" },
+            { GameState.Playing, "SPACE: Flap your wings" },
+            { GameState.GameOver, "SPACE: Restart   M: Menu" },
+            { GameState.Win, "SPACE: Restart   M: Menu" }
         };
 
         state = GameState.Menu;
 
-        base.Initialize();   // LoadContent bunun içinden çağrılır
+        base.Initialize();
     }
 
     protected override void LoadContent()
     {
         _spriteBatch = new SpriteBatch(GraphicsDevice);
 
-        // İnternetten indirip MGCB Editor ile eklediğimiz dosyalar (uzantısız adlarıyla)
         backgroundTexture = Content.Load<Texture2D>("background");
         fenerTexture = Content.Load<Texture2D>("fener");
         columnTexture = Content.Load<Texture2D>("column");
         font = Content.Load<SpriteFont>("Font");
+
+        flapSound = Content.Load<SoundEffect>("flap");
+        scoreSound = Content.Load<SoundEffect>("score");
+        hitSound = Content.Load<SoundEffect>("hit");
+        winSound = Content.Load<SoundEffect>("win");
+        music = Content.Load<Song>("music");
+
+        // Arka plan müziği: MediaPlayer döngüde çalar
+        MediaPlayer.IsRepeating = true;
+        MediaPlayer.Volume = 0.4f;
+        MediaPlayer.Play(music);
 
         // 1x1 beyaz piksel: yarı saydam panel çizmek için
         pixel = new Texture2D(GraphicsDevice, 1, 1);
@@ -95,7 +117,7 @@ public class Game1 : Game
         ResetGame();
     }
 
-    // Yeni bir tur için her şeyi baştan kurar.
+    // Yeni tur
     void ResetGame()
     {
         fener = new Fener(fenerTexture, new Vector2(110, ScreenHeight / 2 - 24));
@@ -103,9 +125,8 @@ public class Game1 : Game
         score = 0;
         spawnTimer = SpawnInterval;   // İlk sütun hemen gelsin
         endScreenTimer = 0;
+        newRecord = false;
     }
-
-    // Tuş bu karede basıldı ama önceki karede basılı değil miydi? (tek basış)
     bool IsPressed(Keys key)
     {
         return keyboard.IsKeyDown(key) && previousKeyboard.IsKeyUp(key);
@@ -138,7 +159,6 @@ public class Game1 : Game
         base.Update(gameTime);
     }
 
-    // Arka planı sola kaydırır; bir ekran genişliği kayınca başa sarar.
     void UpdateBackground()
     {
         backgroundX -= BackgroundSpeed;
@@ -157,18 +177,18 @@ public class Game1 : Game
             ResetGame();
             state = GameState.Playing;
             fener.Flap();
+            flapSound.Play();
         }
     }
 
     void UpdatePlaying()
     {
-        // 1) Oyuncu girişi
         if (IsPressed(Keys.Space))
         {
             fener.Flap();
+            flapSound.Play();
         }
 
-        // 2) Fizik
         fener.Update();
 
         // 3) Yeni sütun üretimi
@@ -180,7 +200,7 @@ public class Game1 : Game
             columns.Add(new ColumnPair(columnTexture, ScreenWidth, gapY, GapSize, ScreenHeight, ColumnSpeed));
         }
 
-        // 4) Sütunları hareket ettir, skor ve çarpışma kontrolü
+        // skor ve çarpışma kontrolü
         foreach (ColumnPair pair in columns)
         {
             pair.Update();
@@ -189,6 +209,7 @@ public class Game1 : Game
             {
                 pair.scored = true;
                 score++;
+                scoreSound.Play();
             }
 
             if (pair.Hits(fener))
@@ -197,19 +218,19 @@ public class Game1 : Game
             }
         }
 
-        // 5) Tavan ve taban da öldürür
         if (fener.position.Y < 0 || fener.position.Y + fener.size.Y > ScreenHeight)
         {
             Lose();
         }
 
-        // 6) Ekrandan çıkan sütunları at (LINQ)
         columns = columns.Where(c => !c.IsOffScreen()).ToList();
 
         // 7) Kazanma koşulu
         if (state == GameState.Playing && score >= WinScore)
         {
             state = GameState.Win;
+            newRecord = highScore.TrySave(score);
+            winSound.Play();
         }
     }
 
@@ -217,18 +238,20 @@ public class Game1 : Game
     {
         if (state != GameState.Playing)
         {
-            return;   // Aynı karede iki kez kaybetmeyelim
+            return;
         }
 
         state = GameState.GameOver;
         fener.color = Color.Gray;
+        newRecord = highScore.TrySave(score);
+        hitSound.Play();
     }
 
     void UpdateEndScreen()
     {
         endScreenTimer++;
 
-        // Kaybedince Fener aşağı düşmeye devam etsin (küçük bir "düşme" animasyonu)
+        // Kaybetme animasyonu
         if (state == GameState.GameOver && fener.position.Y + fener.size.Y < ScreenHeight)
         {
             fener.Update();
@@ -236,7 +259,7 @@ public class Game1 : Game
 
         if (endScreenTimer < EndScreenDelay)
         {
-            return;   // Panikle basılan tuş hemen yeniden başlatmasın
+            return;
         }
 
         if (IsPressed(Keys.Space))
@@ -244,6 +267,7 @@ public class Game1 : Game
             ResetGame();
             state = GameState.Playing;
             fener.Flap();
+            flapSound.Play();
         }
         else if (IsPressed(Keys.M))
         {
@@ -273,8 +297,6 @@ public class Game1 : Game
 
         base.Draw(gameTime);
     }
-
-    // Aynı arka plan resmini yan yana iki kez çizer; kayınca boşluk kalmaz.
     void DrawBackground()
     {
         int x = (int)backgroundX;
@@ -284,16 +306,19 @@ public class Game1 : Game
 
     void DrawMenu()
     {
-        // Başlık yukarı aşağı süzülür (Animasyon 3)
-        float titleY = 170 + (float)Math.Sin(menuTimer) * 12;
-        DrawCentered("FENER'İN", titleY, Color.Gold, 2f);
-        DrawCentered("MAĞARA KAÇIŞI", titleY + 60, Color.Gold, 2f);
+        float titleY = 165 + (float)Math.Sin(menuTimer) * 12;
+
+        Color titleColor = new Color(204, 82, 0);
+        DrawCentered("BATY'S", titleY, titleColor, 2.1f);
+        DrawCentered("CAVE ESCAPE", titleY + 62, titleColor, 2.1f);
 
         fener.position = new Vector2(ScreenWidth / 2 - 24, 355);
         fener.Draw(_spriteBatch);
 
-        DrawCentered("Hedef: " + WinScore + " geçitten geç!", 460, Color.White, 1f);
-        DrawCentered(hints[state], 600, Color.LightCyan, 1f);
+        // Açık mavi/beyaz zeminde yüksek kontrastlı koyu tonlar
+        DrawCentered("Goal: Pass " + WinScore + " gates!", 455, new Color(28, 38, 54), 1.15f);
+        DrawCentered("High Score: " + highScore.best, 500, new Color(60, 75, 95), 1.1f);
+        DrawCentered(hints[state], 595, new Color(12, 74, 110), 1.15f);
     }
 
     void DrawGame()
@@ -305,28 +330,43 @@ public class Game1 : Game
 
         fener.Draw(_spriteBatch);
 
-        // Arayüz: skor ve hedef
-        _spriteBatch.DrawString(font, "Skor: " + score + " / " + WinScore, new Vector2(16, 12), Color.White);
+        // Arayüz: sol üstteki skor
+        string scoreText = "Score: " + score + " / " + WinScore;
+        Vector2 scoreSize = font.MeasureString(scoreText);
+        _spriteBatch.Draw(pixel, new Rectangle(10, 8, (int)scoreSize.X + 16, (int)scoreSize.Y + 8), Color.Black * 0.55f);
+        _spriteBatch.DrawString(font, scoreText, new Vector2(18, 12), Color.White);
 
         if (state == GameState.Playing)
         {
-            DrawCentered(hints[state], ScreenHeight - 40, Color.White * 0.5f, 1f);
+            // Alt ortadaki ipucu
+            string hintText = hints[state];
+            Vector2 hintSize = font.MeasureString(hintText);
+            int hintX = (int)((ScreenWidth - hintSize.X) / 2);
+            int hintY = ScreenHeight - 40;
+
+            _spriteBatch.Draw(pixel, new Rectangle(hintX - 10, hintY - 4, (int)hintSize.X + 20, (int)hintSize.Y + 8), Color.Black * 0.55f);
+            DrawCentered(hintText, hintY, Color.White, 1f);
         }
         else
         {
-            // Bitiş ekranının arkasına yarı saydam koyu bir panel
+            // Bitiş ekranıkoyu bir panel
             _spriteBatch.Draw(pixel, new Rectangle(40, 220, ScreenWidth - 80, 260), Color.Black * 0.7f);
 
             if (state == GameState.Win)
             {
-                DrawCentered("MAĞARADAN ÇIKTIN!", 250, Color.Gold, 1.4f);
+                DrawCentered("YOU ESCAPED!", 250, Color.Gold, 1.4f);
             }
             else
             {
-                DrawCentered("OYUN BİTTİ", 250, Color.OrangeRed, 1.4f);
+                DrawCentered("GAME OVER", 250, Color.OrangeRed, 1.4f);
             }
 
             DrawCentered("Skor: " + score, 320, Color.White, 1f);
+            DrawCentered("Best: " + highScore.best, 355, Color.White, 1f);
+            if (newRecord)
+            {
+                DrawCentered("New Record!", 390, Color.Gold, 1f);
+            }
             if (endScreenTimer >= EndScreenDelay)
             {
                 DrawCentered(hints[state], 435, Color.LightCyan, 1f);
@@ -334,7 +374,6 @@ public class Game1 : Game
         }
     }
 
-    // Metni yatayda ortalayarak çizer.
     void DrawCentered(string text, float y, Color color, float scale)
     {
         Vector2 textSize = font.MeasureString(text) * scale;

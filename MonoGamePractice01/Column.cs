@@ -1,9 +1,8 @@
-using System.ComponentModel;
+using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace FenerKacisi;
-
 class Column : GameObject
 {
     public float speed;
@@ -15,6 +14,7 @@ class Column : GameObject
         this.speed = speed;
         this.flipped = flipped;
     }
+
     public override void Update()
     {
         position.X -= speed;
@@ -22,13 +22,31 @@ class Column : GameObject
 
     public override void Draw(SpriteBatch spriteBatch)
     {
-        SpriteEffects effects = SpriteEffects.None;
-        if (flipped)
+        int capSourceHeight = texture.Height / 3;
+        int bodySourceHeight = texture.Height - capSourceHeight;
+
+        Rectangle capSource = new Rectangle(0, 0, texture.Width, capSourceHeight);
+        Rectangle bodySource = new Rectangle(0, capSourceHeight, texture.Width, bodySourceHeight);
+
+        float scale = size.X / texture.Width;
+        int capDrawHeight = Math.Min((int)(capSourceHeight * scale), Rect.Height);
+        int bodyDrawHeight = Rect.Height - capDrawHeight;
+
+        if (!flipped)
         {
-            effects = SpriteEffects.FlipVertically;
+            Rectangle capDest = new Rectangle(Rect.X, Rect.Y, Rect.Width, capDrawHeight);
+            Rectangle bodyDest = new Rectangle(Rect.X, Rect.Y + capDrawHeight, Rect.Width, bodyDrawHeight);
+
+            spriteBatch.Draw(texture, bodyDest, bodySource, color);
+            spriteBatch.Draw(texture, capDest, capSource, color);
         }
+        else
+        {
+            Rectangle bodyDest = new Rectangle(Rect.X, Rect.Y, Rect.Width, bodyDrawHeight);
+            Rectangle capDest = new Rectangle(Rect.X, Rect.Bottom - capDrawHeight, Rect.Width, capDrawHeight);
 
-        spriteBatch.Draw(texture, Rect, null, color, 0f, Vector2.Zero, effects, 0f);
+            spriteBatch.Draw(texture, bodyDest, bodySource, color, 0f, Vector2.Zero, SpriteEffects.FlipVertically, 0f);
+            spriteBatch.Draw(texture, capDest, capSource, color, 0f, Vector2.Zero, SpriteEffects.FlipVertically, 0f);
+        }
     }
-
 }
