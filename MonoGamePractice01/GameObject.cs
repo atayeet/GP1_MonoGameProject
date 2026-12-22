@@ -3,8 +3,6 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace BatysEscape;
 
-// Ekrana çizilen her şeyin ortak atası.
-// Weapon sınıfı gibi "abstract": tek başına new'lenemez, sadece miras alınır.
 abstract class GameObject
 {
     public Vector2 position;
@@ -20,13 +18,11 @@ abstract class GameObject
         this.color = color;
     }
 
-    // Konum ve boyuttan her seferinde güncel bir Rectangle üretir.
     public Rectangle Rect
     {
         get { return new Rectangle((int)position.X, (int)position.Y, (int)size.X, (int)size.Y); }
     }
 
-    // Alt sınıflar bunları override ederek kendi davranışlarını yazar.
     public virtual void Update()
     {
         

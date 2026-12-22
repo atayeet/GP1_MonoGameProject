@@ -9,7 +9,6 @@ class HighScore
 
     public HighScore()
     {
-        // Oyunun .exe dosyasının yanında "SaveData" klasörü
         string directory = Path.Combine(AppContext.BaseDirectory, "SaveData");
         Directory.CreateDirectory(directory);
 

@@ -14,11 +14,11 @@ public class Game1 : Game
     private GraphicsDeviceManager _graphics;
     private SpriteBatch _spriteBatch;
 
-    // Ekran 
+    // Screen 
     const int ScreenWidth = 480;
     const int ScreenHeight = 720;
 
-    // Kurallar 
+    // Rules
     const int WinScore = 15;
     const int SpawnInterval = 95;
     const int GapSize = 190;
@@ -26,20 +26,17 @@ public class Game1 : Game
     const float BackgroundSpeed = 0.5f;
     const int EndScreenDelay = 30;
 
-    // --- Görseller ve yazı tipi ---
     Texture2D backgroundTexture;
     Texture2D batTexture;
     Texture2D columnTexture;
     Texture2D pixel;
     SpriteFont font;
 
-    // --- Oyun nesneleri ---
     Bat bat;
     List<ColumnPair> columns;
     Random random = new Random();
     float backgroundX;
 
-    // --- Durum ---
     GameState state;
     int score;
     int spawnTimer;
@@ -49,11 +46,11 @@ public class Game1 : Game
     HighScore highScore;
     Dictionary<GameState, string> hints;
 
-    // --- Girdi ---
+
     KeyboardState keyboard;
     KeyboardState previousKeyboard;
 
-    // --- Ses ---
+
     SoundEffect flapSound;
     SoundEffect scoreSound;
     SoundEffect hitSound;
@@ -105,25 +102,24 @@ public class Game1 : Game
         winSound = Content.Load<SoundEffect>("win");
         music = Content.Load<Song>("music");
 
-        // Arka plan müziği: MediaPlayer döngüde çalar
+        // Background music
         MediaPlayer.IsRepeating = true;
         MediaPlayer.Volume = 0.4f;
         MediaPlayer.Play(music);
 
-        // 1x1 beyaz piksel: yarı saydam panel çizmek için
         pixel = new Texture2D(GraphicsDevice, 1, 1);
         pixel.SetData(new Color[] { Color.White });
 
         ResetGame();
     }
 
-    // Yeni tur
+    // New round
     void ResetGame()
     {
         bat = new Bat(batTexture, new Vector2(110, ScreenHeight / 2 - 24));
         columns.Clear();
         score = 0;
-        spawnTimer = SpawnInterval;   // İlk sütun hemen gelsin
+        spawnTimer = SpawnInterval;
         endScreenTimer = 0;
         newRecord = false;
     }
@@ -193,7 +189,6 @@ public class Game1 : Game
         bat.Update();
         bat.AnimateFlap();
 
-        // 3) Yeni sütun üretimi
         spawnTimer++;
         if (spawnTimer >= SpawnInterval)
         {
@@ -202,7 +197,7 @@ public class Game1 : Game
             columns.Add(new ColumnPair(columnTexture, ScreenWidth, gapY, GapSize, ScreenHeight, ColumnSpeed));
         }
 
-        // skor ve çarpışma kontrolü
+        // score and collisions
         foreach (ColumnPair pair in columns)
         {
             pair.Update();
@@ -227,7 +222,7 @@ public class Game1 : Game
 
         columns = columns.Where(c => !c.IsOffScreen()).ToList();
 
-        // 7) Kazanma koşulu
+        //Win condition
         if (state == GameState.Playing && score >= WinScore)
         {
             state = GameState.Win;
@@ -254,7 +249,7 @@ public class Game1 : Game
     {
         endScreenTimer++;
 
-        // Kaybetme animasyonu: Bat ekranın altından tamamen çıkana kadar düşer
+        // Lose animation
         if (state == GameState.GameOver && bat.position.Y < ScreenHeight)
         {
             bat.Update();
@@ -283,7 +278,6 @@ public class Game1 : Game
     {
         GraphicsDevice.Clear(Color.Black);
 
-        // 1) Pixel art görseller: keskin pikseller için PointClamp
         _spriteBatch.Begin(samplerState: SamplerState.PointClamp);
 
         DrawBackground();
@@ -305,7 +299,6 @@ public class Game1 : Game
 
         _spriteBatch.End();
 
-        // 2) Yazılar ve arayüz panelleri: yumuşak font kenarları için varsayılan LinearClamp
         _spriteBatch.Begin();
 
         if (state == GameState.Menu)
@@ -345,7 +338,7 @@ public class Game1 : Game
 
     void DrawGameUI()
     {
-        // Arayüz: sol üstteki skor
+        // UI Score
         string scoreText = "Score: " + score + " / " + WinScore;
         Vector2 scoreSize = font.MeasureString(scoreText);
         _spriteBatch.Draw(pixel, new Rectangle(10, 8, (int)scoreSize.X + 16, (int)scoreSize.Y + 8), Color.Black * 0.55f);
@@ -353,7 +346,7 @@ public class Game1 : Game
 
         if (state == GameState.Playing)
         {
-            // Alt ortadaki ipucu
+            // hud tint
             string hintText = hints[state];
             Vector2 hintSize = font.MeasureString(hintText);
             int hintX = (int)((ScreenWidth - hintSize.X) / 2);
@@ -364,7 +357,7 @@ public class Game1 : Game
         }
         else
         {
-            // Bitiş ekranı koyu bir panel
+            // finish screen
             _spriteBatch.Draw(pixel, new Rectangle(40, 220, ScreenWidth - 80, 260), Color.Black * 0.7f);
 
             if (state == GameState.Win)
