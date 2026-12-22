@@ -1,7 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
-namespace FenerKacisi;
+namespace BatysEscape;
 
 class ColumnPair
 {
@@ -33,9 +33,9 @@ class ColumnPair
         bottom.Draw(spriteBatch);
     }
 
-    public bool Hits(Fener fener)
+    public bool Hits(Bat bat)
     {
-        return fener.Hitbox.Intersects(top.Rect) || fener.Hitbox.Intersects(bottom.Rect);
+        return bat.Hitbox.Intersects(top.Rect) || bat.Hitbox.Intersects(bottom.Rect);
     }
 
     public bool IsOffScreen()

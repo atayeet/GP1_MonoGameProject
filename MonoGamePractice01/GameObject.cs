@@ -1,7 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
-namespace FenerKacisi;
+namespace BatysEscape;
 
 // Ekrana çizilen her şeyin ortak atası.
 // Weapon sınıfı gibi "abstract": tek başına new'lenemez, sadece miras alınır.

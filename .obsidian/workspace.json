@@ -13,10 +13,10 @@
             "state": {
               "type": "image",
               "state": {
-                "file": "MonoGamePractice01/Content/fener.png"
+                "file": "MonoGamePractice01/Content/background.png"
               },
               "icon": "lucide-image",
-              "title": "fener"
+              "title": "background"
             }
           }
         ]
@@ -188,6 +188,12 @@
   },
   "active": "2abcdd8d9f4eefab",
   "lastOpenFiles": [
+    "MonoGamePractice01/Content/bat.png",
+    "MonoGamePractice01/Content/column.png",
+    "MonoGamePractice01/Content/hit.ogg",
+    "README.txt",
+    "README.md",
+    "Yeni Metin Belgesi.txt",
     "MonoGamePractice01/GameState.cs",
     "MonoGamePractice01/obj/e38625eb-c8f5-4304-a116-6061da8f60d5.tmp",
     "MonoGamePractice01/GameObject.cs",
@@ -195,14 +201,8 @@
     "MonoGamePractice01/Fener.cs",
     "MonoGamePractice01/ColumnPair.cs",
     "MonoGamePractice01/Column.cs",
-    "MonoGamePractice01/Content/flap.ogg",
-    "MonoGamePractice01/Content/hit.ogg",
     "MonoGamePractice01/Icon.bmp",
-    "README.md",
-    "MonoGamePractice01/obj/Debug/net9.0/MonoGamePractice01.csproj.FileListAbsolute.txt",
-    "MonoGamePractice01/bin/Debug/net9.0/MonoGamePractice01.pdb",
     "MonoGamePractice01/Content/fener.png",
-    "MonoGamePractice01/Content/column.png",
     "MonoGamePractice01/Content/background.png",
     "MonoGamePractice1/Icon.bmp"
   ]

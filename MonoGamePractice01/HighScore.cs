@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace FenerKacisi;
+namespace BatysEscape;
 class HighScore
 {
     string fullPath;

@@ -1,2 +1,2 @@
-﻿using var game = new FenerKacisi.Game1();
+﻿using var game = new BatysEscape.Game1();
 game.Run();

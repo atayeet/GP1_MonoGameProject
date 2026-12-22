@@ -39,7 +39,7 @@
 /processorParam:Version=3.8.6.0
 /build:column.png
 
-#begin fener.png
+#begin bat.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /processorParam:ColorKeyColor=255,0,255,255
@@ -50,7 +50,7 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /processorParam:Version=3.8.6.0
-/build:fener.png
+/build:bat.png
 
 #begin flap.ogg
 /importer:OggImporter

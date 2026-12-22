@@ -7,7 +7,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Microsoft.Xna.Framework.Media;
 
-namespace FenerKacisi;
+namespace BatysEscape;
 
 public class Game1 : Game
 {
@@ -19,25 +19,25 @@ public class Game1 : Game
     const int ScreenHeight = 720;
 
     // Kurallar 
-    const int WinScore = 15;           
-    const int SpawnInterval = 95;      
-    const int GapSize = 190;           
-    const float ColumnSpeed = 4f;      
-    const float BackgroundSpeed = 0.5f; 
-    const int EndScreenDelay = 30;     
+    const int WinScore = 15;
+    const int SpawnInterval = 95;
+    const int GapSize = 190;
+    const float ColumnSpeed = 4f;
+    const float BackgroundSpeed = 0.5f;
+    const int EndScreenDelay = 30;
 
     // --- Görseller ve yazı tipi ---
     Texture2D backgroundTexture;
-    Texture2D fenerTexture;
+    Texture2D batTexture;
     Texture2D columnTexture;
-    Texture2D pixel;                   
+    Texture2D pixel;
     SpriteFont font;
 
     // --- Oyun nesneleri ---
-    Fener fener;
+    Bat bat;
     List<ColumnPair> columns;
     Random random = new Random();
-    float backgroundX;                 
+    float backgroundX;
 
     // --- Durum ---
     GameState state;
@@ -45,7 +45,7 @@ public class Game1 : Game
     int spawnTimer;
     int endScreenTimer;
     bool newRecord;
-    float menuTimer;                   
+    float menuTimer;
     HighScore highScore;
     Dictionary<GameState, string> hints;
 
@@ -72,7 +72,7 @@ public class Game1 : Game
         _graphics.PreferredBackBufferWidth = ScreenWidth;
         _graphics.PreferredBackBufferHeight = ScreenHeight;
         _graphics.ApplyChanges();
-        Window.Title = "Baty's Cave Escape";
+        Window.Title = "Baty's Escape";
 
         columns = new List<ColumnPair>();
         highScore = new HighScore();
@@ -95,7 +95,7 @@ public class Game1 : Game
         _spriteBatch = new SpriteBatch(GraphicsDevice);
 
         backgroundTexture = Content.Load<Texture2D>("background");
-        fenerTexture = Content.Load<Texture2D>("fener");
+        batTexture = Content.Load<Texture2D>("bat");
         columnTexture = Content.Load<Texture2D>("column");
         font = Content.Load<SpriteFont>("Font");
 
@@ -120,13 +120,14 @@ public class Game1 : Game
     // Yeni tur
     void ResetGame()
     {
-        fener = new Fener(fenerTexture, new Vector2(110, ScreenHeight / 2 - 24));
+        bat = new Bat(batTexture, new Vector2(110, ScreenHeight / 2 - 24));
         columns.Clear();
         score = 0;
         spawnTimer = SpawnInterval;   // İlk sütun hemen gelsin
         endScreenTimer = 0;
         newRecord = false;
     }
+
     bool IsPressed(Keys key)
     {
         return keyboard.IsKeyDown(key) && previousKeyboard.IsKeyUp(key);
@@ -140,7 +141,6 @@ public class Game1 : Game
             Exit();
 
         UpdateBackground();
-        fener.Animate();
 
         if (state == GameState.Menu)
         {
@@ -171,12 +171,13 @@ public class Game1 : Game
     void UpdateMenu()
     {
         menuTimer += 0.05f;
+        bat.AnimateIdle();
 
         if (IsPressed(Keys.Space))
         {
             ResetGame();
             state = GameState.Playing;
-            fener.Flap();
+            bat.Flap();
             flapSound.Play();
         }
     }
@@ -185,11 +186,12 @@ public class Game1 : Game
     {
         if (IsPressed(Keys.Space))
         {
-            fener.Flap();
+            bat.Flap();
             flapSound.Play();
         }
 
-        fener.Update();
+        bat.Update();
+        bat.AnimateFlap();
 
         // 3) Yeni sütun üretimi
         spawnTimer++;
@@ -205,20 +207,20 @@ public class Game1 : Game
         {
             pair.Update();
 
-            if (!pair.scored && pair.top.position.X + ColumnPair.Width < fener.position.X)
+            if (!pair.scored && pair.top.position.X + ColumnPair.Width < bat.position.X)
             {
                 pair.scored = true;
                 score++;
                 scoreSound.Play();
             }
 
-            if (pair.Hits(fener))
+            if (pair.Hits(bat))
             {
                 Lose();
             }
         }
 
-        if (fener.position.Y < 0 || fener.position.Y + fener.size.Y > ScreenHeight)
+        if (bat.position.Y < 0 || bat.position.Y + bat.size.Y > ScreenHeight)
         {
             Lose();
         }
@@ -242,7 +244,8 @@ public class Game1 : Game
         }
 
         state = GameState.GameOver;
-        fener.color = Color.Gray;
+        bat.color = Color.Gray;
+        bat.StopFlap();
         newRecord = highScore.TrySave(score);
         hitSound.Play();
     }
@@ -251,10 +254,10 @@ public class Game1 : Game
     {
         endScreenTimer++;
 
-        // Kaybetme animasyonu
-        if (state == GameState.GameOver && fener.position.Y + fener.size.Y < ScreenHeight)
+        // Kaybetme animasyonu: Bat ekranın altından tamamen çıkana kadar düşer
+        if (state == GameState.GameOver && bat.position.Y < ScreenHeight)
         {
-            fener.Update();
+            bat.Update();
         }
 
         if (endScreenTimer < EndScreenDelay)
@@ -266,7 +269,7 @@ public class Game1 : Game
         {
             ResetGame();
             state = GameState.Playing;
-            fener.Flap();
+            bat.Flap();
             flapSound.Play();
         }
         else if (IsPressed(Keys.M))
@@ -280,23 +283,45 @@ public class Game1 : Game
     {
         GraphicsDevice.Clear(Color.Black);
 
-        _spriteBatch.Begin();
+        // 1) Pixel art görseller: keskin pikseller için PointClamp
+        _spriteBatch.Begin(samplerState: SamplerState.PointClamp);
 
         DrawBackground();
 
         if (state == GameState.Menu)
         {
-            DrawMenu();
+            bat.position = new Vector2(ScreenWidth / 2 - 24, 355);
+            bat.Draw(_spriteBatch);
         }
         else
         {
-            DrawGame();
+            foreach (ColumnPair pair in columns)
+            {
+                pair.Draw(_spriteBatch);
+            }
+
+            bat.Draw(_spriteBatch);
+        }
+
+        _spriteBatch.End();
+
+        // 2) Yazılar ve arayüz panelleri: yumuşak font kenarları için varsayılan LinearClamp
+        _spriteBatch.Begin();
+
+        if (state == GameState.Menu)
+        {
+            DrawMenuUI();
+        }
+        else
+        {
+            DrawGameUI();
         }
 
         _spriteBatch.End();
 
         base.Draw(gameTime);
     }
+
     void DrawBackground()
     {
         int x = (int)backgroundX;
@@ -304,16 +329,13 @@ public class Game1 : Game
         _spriteBatch.Draw(backgroundTexture, new Rectangle(x + ScreenWidth, 0, ScreenWidth, ScreenHeight), Color.White);
     }
 
-    void DrawMenu()
+    void DrawMenuUI()
     {
         float titleY = 165 + (float)Math.Sin(menuTimer) * 12;
 
         Color titleColor = new Color(204, 82, 0);
         DrawCentered("BATY'S", titleY, titleColor, 2.1f);
-        DrawCentered("CAVE ESCAPE", titleY + 62, titleColor, 2.1f);
-
-        fener.position = new Vector2(ScreenWidth / 2 - 24, 355);
-        fener.Draw(_spriteBatch);
+        DrawCentered("ESCAPE", titleY + 62, titleColor, 2.1f);
 
         // Açık mavi/beyaz zeminde yüksek kontrastlı koyu tonlar
         DrawCentered("Goal: Pass " + WinScore + " gates!", 455, new Color(28, 38, 54), 1.15f);
@@ -321,15 +343,8 @@ public class Game1 : Game
         DrawCentered(hints[state], 595, new Color(12, 74, 110), 1.15f);
     }
 
-    void DrawGame()
+    void DrawGameUI()
     {
-        foreach (ColumnPair pair in columns)
-        {
-            pair.Draw(_spriteBatch);
-        }
-
-        fener.Draw(_spriteBatch);
-
         // Arayüz: sol üstteki skor
         string scoreText = "Score: " + score + " / " + WinScore;
         Vector2 scoreSize = font.MeasureString(scoreText);
@@ -349,7 +364,7 @@ public class Game1 : Game
         }
         else
         {
-            // Bitiş ekranıkoyu bir panel
+            // Bitiş ekranı koyu bir panel
             _spriteBatch.Draw(pixel, new Rectangle(40, 220, ScreenWidth - 80, 260), Color.Black * 0.7f);
 
             if (state == GameState.Win)
@@ -361,7 +376,7 @@ public class Game1 : Game
                 DrawCentered("GAME OVER", 250, Color.OrangeRed, 1.4f);
             }
 
-            DrawCentered("Skor: " + score, 320, Color.White, 1f);
+            DrawCentered("Score: " + score, 320, Color.White, 1f);
             DrawCentered("Best: " + highScore.best, 355, Color.White, 1f);
             if (newRecord)
             {

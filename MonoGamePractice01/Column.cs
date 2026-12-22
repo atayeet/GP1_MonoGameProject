@@ -2,7 +2,7 @@ using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
-namespace FenerKacisi;
+namespace BatysEscape;
 class Column : GameObject
 {
     public float speed;

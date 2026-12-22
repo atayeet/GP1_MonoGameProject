@@ -1,4 +1,4 @@
-namespace FenerKacisi;
+namespace BatysEscape;
 
 public enum GameState
 {

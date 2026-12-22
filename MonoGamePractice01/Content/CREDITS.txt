@@ -1,9 +1,0 @@
-background.png
-column.png
-fener.png
-flap.ogg
-hit.ogg
-music.ogg
-score.ogg
-win.ogg
-Font.ttf

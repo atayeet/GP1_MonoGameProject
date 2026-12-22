@@ -1,2 +1,0 @@
-# GP1_MonoGameProject
-
