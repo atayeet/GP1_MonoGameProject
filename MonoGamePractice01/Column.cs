@@ -3,10 +3,11 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace BatysEscape;
+// Single scrolling obstacle column (either top or bottom).
 class Column : GameObject
 {
     public float speed;
-    public bool flipped;
+    public bool flipped; // True for top columns that hang upside down
 
     public Column(Texture2D texture, Vector2 position, Vector2 size, float speed, bool flipped)
         : base(texture, position, size, Color.White)
@@ -15,11 +16,14 @@ class Column : GameObject
         this.flipped = flipped;
     }
 
+    // Moves the column horizontally from right to left.
     public override void Update()
     {
         position.X -= speed;
     }
 
+    // Splits the texture into a fixed-proportion cap and a stretchable body
+    // so columns of any height render without distorting the cap.
     public override void Draw(SpriteBatch spriteBatch)
     {
         int capSourceHeight = texture.Height / 3;
@@ -34,6 +38,7 @@ class Column : GameObject
 
         if (!flipped)
         {
+            // Bottom column: cap at the top, body extending downward
             Rectangle capDest = new Rectangle(Rect.X, Rect.Y, Rect.Width, capDrawHeight);
             Rectangle bodyDest = new Rectangle(Rect.X, Rect.Y + capDrawHeight, Rect.Width, bodyDrawHeight);
 
@@ -42,6 +47,7 @@ class Column : GameObject
         }
         else
         {
+            // Top column: body at the top, vertically flipped cap at the bottom edge
             Rectangle bodyDest = new Rectangle(Rect.X, Rect.Y, Rect.Width, bodyDrawHeight);
             Rectangle capDest = new Rectangle(Rect.X, Rect.Bottom - capDrawHeight, Rect.Width, capDrawHeight);
 

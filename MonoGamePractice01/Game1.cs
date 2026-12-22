@@ -14,17 +14,17 @@ public class Game1 : Game
     private GraphicsDeviceManager _graphics;
     private SpriteBatch _spriteBatch;
 
-    // Screen 
+    // Window dimensions
     const int ScreenWidth = 480;
     const int ScreenHeight = 720;
 
-    // Rules
+    // Gameplay tuning constants
     const int WinScore = 15;
-    const int SpawnInterval = 95;
-    const int GapSize = 190;
+    const int SpawnInterval = 95;       // Frames between column spawns
+    const int GapSize = 190;            // Vertical opening height between columns
     const float ColumnSpeed = 4f;
     const float BackgroundSpeed = 0.5f;
-    const int EndScreenDelay = 30;
+    const int EndScreenDelay = 30;      // Brief input lockout (in frames) on Win/Game Over
 
     Texture2D backgroundTexture;
     Texture2D batTexture;
@@ -102,18 +102,19 @@ public class Game1 : Game
         winSound = Content.Load<SoundEffect>("win");
         music = Content.Load<Song>("music");
 
-        // Background music
+        // Loop background music at reduced volume
         MediaPlayer.IsRepeating = true;
         MediaPlayer.Volume = 0.4f;
         MediaPlayer.Play(music);
 
+        // 1x1 white pixel texture used for drawing semi-transparent UI panels
         pixel = new Texture2D(GraphicsDevice, 1, 1);
         pixel.SetData(new Color[] { Color.White });
 
         ResetGame();
     }
 
-    // New round
+    // Resets player, obstacles, score, and timers for a new round.
     void ResetGame()
     {
         bat = new Bat(batTexture, new Vector2(110, ScreenHeight / 2 - 24));
@@ -124,6 +125,7 @@ public class Game1 : Game
         newRecord = false;
     }
 
+    // Edge-triggered key check: returns true only on the frame the key is first pressed.
     bool IsPressed(Keys key)
     {
         return keyboard.IsKeyDown(key) && previousKeyboard.IsKeyUp(key);
@@ -133,11 +135,13 @@ public class Game1 : Game
     {
         keyboard = Keyboard.GetState();
 
+        // Allow exiting at any time with Escape or gamepad Back
         if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || keyboard.IsKeyDown(Keys.Escape))
             Exit();
 
         UpdateBackground();
 
+        // Dispatch update logic based on the current game state
         if (state == GameState.Menu)
         {
             UpdateMenu();
@@ -151,10 +155,12 @@ public class Game1 : Game
             UpdateEndScreen();
         }
 
+        // Save keyboard state for edge detection on the next frame
         previousKeyboard = keyboard;
         base.Update(gameTime);
     }
 
+    // Scrolls the background continuously and wraps seamlessly at screen width.
     void UpdateBackground()
     {
         backgroundX -= BackgroundSpeed;
@@ -189,6 +195,7 @@ public class Game1 : Game
         bat.Update();
         bat.AnimateFlap();
 
+        // Spawn a new column pair at fixed intervals with a randomized vertical gap
         spawnTimer++;
         if (spawnTimer >= SpawnInterval)
         {
@@ -197,7 +204,7 @@ public class Game1 : Game
             columns.Add(new ColumnPair(columnTexture, ScreenWidth, gapY, GapSize, ScreenHeight, ColumnSpeed));
         }
 
-        // score and collisions
+        // Update columns, award points when passed, and check for collisions
         foreach (ColumnPair pair in columns)
         {
             pair.Update();
@@ -215,14 +222,16 @@ public class Game1 : Game
             }
         }
 
+        // Lose if the bat flies above the top or falls below the bottom of the screen
         if (bat.position.Y < 0 || bat.position.Y + bat.size.Y > ScreenHeight)
         {
             Lose();
         }
 
+        // Remove column pairs that have left the screen
         columns = columns.Where(c => !c.IsOffScreen()).ToList();
 
-        //Win condition
+        // Check win condition
         if (state == GameState.Playing && score >= WinScore)
         {
             state = GameState.Win;
@@ -231,6 +240,7 @@ public class Game1 : Game
         }
     }
 
+    // Transitions to Game Over once, saves the high score, and triggers loss feedback.
     void Lose()
     {
         if (state != GameState.Playing)
@@ -249,12 +259,13 @@ public class Game1 : Game
     {
         endScreenTimer++;
 
-        // Lose animation
+        // Let the bat fall off the bottom of the screen after losing
         if (state == GameState.GameOver && bat.position.Y < ScreenHeight)
         {
             bat.Update();
         }
 
+        // Ignore restart inputs briefly to prevent accidental instant restarts
         if (endScreenTimer < EndScreenDelay)
         {
             return;
@@ -278,6 +289,7 @@ public class Game1 : Game
     {
         GraphicsDevice.Clear(Color.Black);
 
+        // First pass: render pixel-art sprites with nearest-neighbor (PointClamp) filtering
         _spriteBatch.Begin(samplerState: SamplerState.PointClamp);
 
         DrawBackground();
@@ -299,6 +311,7 @@ public class Game1 : Game
 
         _spriteBatch.End();
 
+        // Second pass: render UI and text with default smooth filtering
         _spriteBatch.Begin();
 
         if (state == GameState.Menu)
@@ -315,6 +328,7 @@ public class Game1 : Game
         base.Draw(gameTime);
     }
 
+    // Draws two side-by-side copies of the background for seamless horizontal looping.
     void DrawBackground()
     {
         int x = (int)backgroundX;
@@ -324,13 +338,14 @@ public class Game1 : Game
 
     void DrawMenuUI()
     {
+        // Gently bob the title up and down using a sine wave
         float titleY = 165 + (float)Math.Sin(menuTimer) * 12;
 
         Color titleColor = new Color(204, 82, 0);
         DrawCentered("BATY'S", titleY, titleColor, 2.1f);
         DrawCentered("ESCAPE", titleY + 62, titleColor, 2.1f);
 
-        // Açık mavi/beyaz zeminde yüksek kontrastlı koyu tonlar
+        // High-contrast dark tones for readability over the light sky background
         DrawCentered("Goal: Pass " + WinScore + " gates!", 455, new Color(28, 38, 54), 1.15f);
         DrawCentered("High Score: " + highScore.best, 500, new Color(60, 75, 95), 1.1f);
         DrawCentered(hints[state], 595, new Color(12, 74, 110), 1.15f);
@@ -338,7 +353,7 @@ public class Game1 : Game
 
     void DrawGameUI()
     {
-        // UI Score
+        // Top-left score badge
         string scoreText = "Score: " + score + " / " + WinScore;
         Vector2 scoreSize = font.MeasureString(scoreText);
         _spriteBatch.Draw(pixel, new Rectangle(10, 8, (int)scoreSize.X + 16, (int)scoreSize.Y + 8), Color.Black * 0.55f);
@@ -346,7 +361,7 @@ public class Game1 : Game
 
         if (state == GameState.Playing)
         {
-            // hud tint
+            // Bottom control hint overlay
             string hintText = hints[state];
             Vector2 hintSize = font.MeasureString(hintText);
             int hintX = (int)((ScreenWidth - hintSize.X) / 2);
@@ -357,7 +372,7 @@ public class Game1 : Game
         }
         else
         {
-            // finish screen
+            // Semi-transparent Win / Game Over summary panel
             _spriteBatch.Draw(pixel, new Rectangle(40, 220, ScreenWidth - 80, 260), Color.Black * 0.7f);
 
             if (state == GameState.Win)
@@ -382,6 +397,7 @@ public class Game1 : Game
         }
     }
 
+    // Draws horizontally centered text at the given vertical position and scale.
     void DrawCentered(string text, float y, Color color, float scale)
     {
         Vector2 textSize = font.MeasureString(text) * scale;

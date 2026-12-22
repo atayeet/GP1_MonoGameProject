@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace BatysEscape;
 
+// Base class for all drawable and updatable game entities.
 abstract class GameObject
 {
     public Vector2 position;
@@ -18,6 +19,7 @@ abstract class GameObject
         this.color = color;
     }
 
+    // Bounding rectangle used for rendering and collision checks.
     public Rectangle Rect
     {
         get { return new Rectangle((int)position.X, (int)position.Y, (int)size.X, (int)size.Y); }

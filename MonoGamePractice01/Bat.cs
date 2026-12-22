@@ -3,17 +3,19 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace BatysEscape;
 
+// Player-controlled bat with gravity physics and sprite-sheet wing animation.
 class Bat : GameObject
 {
+    // Vertical physics parameters
     public float velocity;              
     public float gravity = 0.4f;        
-    public float flapPower = -7.5f;     
-    public float maxFallSpeed = 10f;    
+    public float flapPower = -7.5f;     // Upward velocity impulse applied on flap
+    public float maxFallSpeed = 10f;    // Terminal fall speed
 
-    // Animation
+    // Sprite-sheet animation settings
     public const int FrameCount = 3;    
-    const int GlideFrame = 1;           // when dont press SPACE
-    static readonly int[] FlapSequence = { 0, 2, 1 };
+    const int GlideFrame = 1;           // Default frame shown while gliding (not flapping)
+    static readonly int[] FlapSequence = { 0, 2, 1 }; // Frame order for one flap cycle
 
     int frame = GlideFrame;            
     int frameTimer = 0;                 
@@ -28,6 +30,7 @@ class Bat : GameObject
         velocity = 0f;
     }
 
+    // Shrunk collision box for fairer, more forgiving hit detection.
     public Rectangle Hitbox
     {
         get
@@ -38,6 +41,7 @@ class Bat : GameObject
         }
     }
 
+    // Applies an upward impulse and restarts the flap animation cycle.
     public void Flap()
     {
         velocity = flapPower;
@@ -47,6 +51,7 @@ class Bat : GameObject
         frame = FlapSequence[0];
     }
 
+    // Stops flapping and resets to the glide frame (similar on Game Over).
     public void StopFlap()
     {
         isFlapping = false;
@@ -54,6 +59,7 @@ class Bat : GameObject
         frame = GlideFrame;
     }
 
+    // Applies gravity, clamps fall speed, and updates vertical position.
     public override void Update()
     {
         velocity += gravity;
@@ -64,6 +70,7 @@ class Bat : GameObject
         position.Y += velocity;
     }
 
+    // Advances through FlapSequence once per flap, then returns to the glide frame.
     public void AnimateFlap()
     {
         if (!isFlapping)
@@ -88,7 +95,7 @@ class Bat : GameObject
         }
     }
 
-    // Ana menüde kanat çırpma
+    // Continuous wing-flapping loop used on the main menu.
     public void AnimateIdle()
     {
         frameTimer++;
@@ -103,9 +110,9 @@ class Bat : GameObject
         }
     }
 
+    // Draws only the active frame sliced from the horizontal sprite sheet.
     public override void Draw(SpriteBatch spriteBatch)
     {
-        
         int frameWidth = texture.Width / FrameCount;
         int frameHeight = texture.Height;
         Rectangle source = new Rectangle(frame * frameWidth, 0, frameWidth, frameHeight);
